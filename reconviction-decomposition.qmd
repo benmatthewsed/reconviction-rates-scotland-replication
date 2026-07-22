@@ -1,0 +1,670 @@
+---
+title: "The consequences of the crime drop on measures of criminal justice system performance: The example of Scotland's reconviction rate"
+format:
+  docx:
+    toc: false
+    number-sections: false
+    reference-doc: custom-template.docx
+    fig-dpi: 300
+    fig-width: 6
+    fig-height: 4
+editor: source
+bibliography: references.bib
+execute: 
+  warning: false
+  message: false
+  echo: false
+---
+
+
+
+## Abstract
+
+The past few decades have seen substantial change in the demographics of people being convicted in Scotland and elsewhere in the Global North. We show that these changing demographics have consequences for how we interpret aggregate measures of criminal justice system performance, such as reconviction rates. Focusing on Scotland as a case study of the crime drop and using demographic methods of standardization and decomposition, our results show that the changing age composition of Scottish reconviction cohorts is responsible for almost three-quarters of the fall in the aggregate reconviction rate between 1997/98 and 2021/22. This raises significant questions for claims about the effectiveness (or not) of criminal justice interventions based on aggregate performance indicators.
+
+## Keywords
+
+Crime drop; Reconviction rates; Sentencing; Rehabilitation; Age-crime curve
+
+{{< pagebreak >}}
+
+## Introduction
+
+The recent 'crime drop' in the Global North has seen important shifts in the demographics of people involved with crime, with falling involvement in crime seen more amongst younger cohorts than older cohorts [@matthewsRethinkingOneCriminologys2018; @farrellDebutsLegaciesCrime2015; @matthewsWhoBenefitedMost2026; @tuttleEndAgeCrimeCurve2024]. Whilst this trend has seen the interest of developmental criminologists and those wanting to debate the causes of the crime drop, the fall in youth crime has previously overlooked implications for how we measure the performance of the criminal justice system as a whole. As we will demonstrate in this paper, the changing demographics of conviction introduce a subtle statistical bias into aggregate performance measures of justice system effectiveness if not accounted for. We make two novel contributions to the crime drop literature. Conceptually, we argue that the 'downstream' consequences of the crime drop and the associated changes in the demographics of crime are as important for criminologists as its causes. Empirically, we demonstrate the value of the demographic methods of standardization and decomposition in isolating the consequences of changing demographics on aggregate indicators of criminal justice system performance, and their value over regression-based methods. In the rest of this paper we substantiate these claims with a case study of the impact of the changing demographics of Scottish reconviction cohorts on Scotland's aggregate reconviction rate from the late 1990s to the early 2020s, demonstrating that the changing demographics of conviction - and particularly the falling proportion of younger people as part of the population receiving criminal convictions - has introduced a type of statistical bias when reconviction rates are used to make comparisons of criminal justice system effectiveness over time. This bias has further pushed down Scottish reconviction rates in a way that has nothing to do with the functioning of the justice system in 'rehabilitating' people who have been convicted, or in the 'effectiveness' of sentencing. Understanding how the demographics of crime have changed over the crime drop is not only useful for explaining the crime drop; it is also necessary to account for the consequences of these changing demographics on how we understand the functioning of the contemporary justice system.
+
+# Literature review
+
+## From the causes to the consequences of the crime drop
+
+The body of research on the 'crime drop' has specialized in empirical descriptions of crime trends [@baumerMissingPieceCrime2010a]. These descriptions have spanned geographical scales - from neighbourhood-level analysis [@bannisterLocalVarianceCrime2018] to global accounts [@vandijkGlobalOverviewInternational2012a], with national [@dziwornuCrimeDropGhana2021, @atakWesternCrimeDrop2020] and regional [@aebiThereCrimeDrop2010a] analyses in between - as well as type of crime [@tonryWhyCrimeRates2014]. A group of studies within the body of work documenting the crime drop have focused on describing changes in the demographics of crime in particular \[@matthewsRethinkingOneCriminologys2018; @tuttleEndAgeCrimeCurve2024; @farrellDebutsLegaciesCrime2015\]. The key finding of past examinations of the changing demographics of crime is that of declining involvement in crime for younger people - as @matthewsRethinkingOneCriminologys2018, p. 300 put it, "the crime drop is a *youth* crime drop". The observation that young people have shown greater falls in conviction or arrest is reasonably typical for crime drop research, although preliminary evidence suggests that Scotland may be distinctive in the scale of this youth crime drop compared to other jurisdictions in Northern Europe [@matthewsAgecrimeCurveCrime2023], with Scandinavian countries showing falls in youth crime but to a lesser degree. Other studies focusing on the USA have also shown greater falls in arrests for young people compared to older people over the course of the crime drop [@farrellDebutsLegaciesCrime2015; @tuttleEndAgeCrimeCurve2024].
+
+The changing demographics of crime have implications that have not previously been documented. Whilst previous studies have linked the changing demographics of crime to explanations of why crime has fallen [@kimIdentifyingClassesExplanations2016; @farrellDebutsLegaciesCrime2015; @matthewsRethinkingOneCriminologys2018], with so much focus on understanding the causes of the crime drop, there has not to our knowledge been any focus on systematically understanding the *consequences* of the demographic shifts associated with the crime drop. Young people historically have a different profile of engagement in crime than older people who offend (at least as measured by formal sanction) - with typically higher reconviction rates and involvement in different crime types [see @scottishgovernmentReconvictionRatesScotland2024]. Because falls in youth conviction mean that young people make up less and less of _re_-conviction cohorts, there are downstream effects on empirical measures of justice system performance such as reconviction rates. Before describing the mechanics of the statistical bias induced by the changing demographics of crime, we need to briefly outline how reconviction rates are conceived as important measures of how the justice system is performing.
+
+## Measuring Justice System 'Performance'
+
+```{r warnings=FALSE}
+
+
+library(tidyverse) 
+library(DasGuptR) 
+library(readxl) 
+library(here) 
+library(binom) 
+library(gt)
+
+
+scot_reconv <- readRDS(here::here("01_data", "combined_reconvictions.rds"))
+
+```
+
+Reducing reconviction rates is widely seen by government and justice agencies as an important measure of how the criminal justice system is functioning. As Scottish Government puts it "Measuring recidivism is important, as it is one indicator of the effectiveness of the criminal justice system in the rehabilitation of offenders. Reconviction rates are a proxy measure for recidivism" [@scottishgovernmentReconvictionRatesScotland2024, p8]. Published statistics on reconviction rates are also used by organisations such as Police Scotland, Community Justice Scotland, Local Authorities and the Scottish Prison Service for trend analysis and performance management [@scottishgovernmentReconvictionRatesScotland2014]. As Figure One shows, reconviction rates in Scotland have, other than some fluctuation in the last few years, consistently declined since the late 1990s. To the extent that the reconviction rate does measure the effectiveness of the justice system, this figure presents a story of improving effectiveness. In the rest of the UK, the Sentencing Council (for England and Wales) says the reconviction rate is a "key metric for evaluating the effectiveness of sentencing" [@gormleyEffectivenessSentencingOptions2022, p18] and in Northern Ireland reconviction rates are also used as "a performance target within government" [@browneAdultYouthReoffending2024, p19]. Whilst the importance placed on reconviction rates as performance measures may have fallen from its height in the late 2000s[^1], the common logic across England and Wales, Scotland and Northern Ireland remains that reconviction rates provide an important insight into how the justice system is operating, with the implication - rightly or wrongly - that if the aggregate reconviction rate goes down then the criminal justice system is doing a better job at either rehabilitating offenders or sentencing 'effectively'.
+
+[^1]: In 2007 'Reduce overall reconviction rates by 2 percentage points by 2011' was introduced as a National Indicator [@scottishgovernmentCOSLAScottishGovernment2008]. This was revised to 'Reduce reconviction rates' in 2012 [@westlothiancouncilNationalPerformanceFramework2012], and then removed following the 2018 National Performance Framework review [@erasmusNationalOutcomesConsultation].
+
+[Figure One around here]
+
+Despite this interest in using reconviction rates as performance indicators, doing so is not straightforward. A simple comparison of reconviction rates in different years - with the implication that if the reconviction rate has decreased then 'performance' has increased - is a poor performance measure because there could be lots of reasons the overall reconviction rate might fall that aren't due to how 'effective' the justice system is. One possible confounding factor is that the characteristics of the convicted population are likely to vary over time. As Browne puts it "differences in the offending related characteristics of those included in each cohort make comparing reoffending rates problematic, across both time and jurisdictions." [@browneAdultYouthReoffending2024, p19]. This changing demographic mix can distort comparisons of overall reconviction rates because the overall reconviction rate is a *weighted* mean of the reconviction rates in different demographic groups, weighted by the relative size of these groups. As a result there may be change in the aggregate reconviction rate due to changes in the relative sizes of the demographic groups *or* changes in the reconviction rates of these groups. This phenomenon is known in the statistical literature as the amalgamation paradox [@goodAmalgamationGeometryTwobyTwo1987] or Simpson's [-@simpsonInterpretationInteractionContingency1951] paradox - an observed trend at the aggregate level does not imply a similar trend for any subgroup, but may instead reflect the mix of subgroups in the population. In our case, any change in the aggregate reconviction rate will likely be both due to changes in the prevalence of reconviction among demographic groups, but also the composition of those groups who are in each reconviction cohort. We can describe this situation more formally as[^2]: 
+$$
+\text{Overall Reconviction Rate} = \sum_{i} (\text{Subgroup Reconviction Rate}_i \times \frac{\text{Subgroup Size}_i}{\text{Reconviction cohort size}} )
+$$
+
+[^2]: Here the term Subgroup Reconviction Rate includes incorporates all factors that lead to a reconviction in court after a person receives their first conviction - that is, a person's 'actual' level of reoffending but also whether it is detected, reported and how it is dealt with by the criminal justice system (e.g. via a direct measure). The terms Subgroup Size and Reconviction cohort size reflect everything that influences whether a person's first conviction - again, levels of offending, reporting and conviction, as well as underlying demographic change [see @matthewsCriminalCareersCrime2017a].
+
+Where $i$ denotes each demographic subgroup included in the analysis. To use reconviction rates as measures of criminal justice system 'performance' to measure sentencing, rehabilitation or any post-conviction property of the criminal justice system[^3] you would only want to measure change in the subgroup rates - but change in the overall rate can come from either changes in the subgroup rates *or changes in the relative subgroup sizes.*
+
+[^3]: Other changes in criminal justice system functioning prior to an initial conviction (such as the use of diversion or other alternatives to prosecution) may also affect subgroup sizes; for example, if more young people were being diverted away from courts.
+
+## The amalgamation paradox in reconviction rates
+
+This amalgamation paradox is not just an abstract maths problem. The following example comes from @kirkwoodEvidencingImpactCriminal2008: comparing reconviction rates for 1995/96 and 2003/04 leads to the unexpected situation where reconviction rates in Scotland increased for both men and women, but the overall reconviction rate stayed the same (see Table One). This puzzling situation is explained because of the increasing proportion of women as part of the overall reconvictions cohort. As women consistently had lower reconviction rates than men, the overall reconviction rate was pulled down as women made up a larger proportion of the reconviction cohort.
+
+[Table One around here]
+
+This scenario causes problems if you want to use the overall reconviction rate as a performance measure, and to equate a falling reconviction rate with improved justice system performance. As Kirkwood puts it:
+
+> "If the target for a reduction in the overall reconviction rate is met, and this is mainly due to more people with a lower likelihood of re-offending being brought into the criminal justice system and being convicted, rather than through a reduction in rates of re-offending among those who would normally be brought into the system, this would bring little cause for celebration." [@kirkwoodEvidencingImpactCriminal2008, p9]
+
+The compositional problem is well known in studies of reconviction rates, particularly those focused on measuring performance. However the standard solutions adopted have limitations in untangling the contributions of compositional effects and underlying change in reconvictions on the aggregate reconvictions rate. The typical solution adopted is to come up with some counterfactual 'standardized' reconviction rate in order to facilitate comparisons across years when measuring performance [@francisPredictingReconvictionRates2005; @cunliffeReoffendingAdultsResults2007; @drakeWashingtonsOffenderAccountability2010]. The analysis by @francisPredictingReconvictionRates2005 and @cunliffeReoffendingAdultsResults2007 provide good examples. In @francisPredictingReconvictionRates2005's analysis, historic data on a range of demographic, incident, sentence and criminal history are for people convicted in 1998, 1999 and 2000 are used to learn the statistical patterns between these characteristics and the probability that a person would be reconvicted in the next two years using a regression model. Once learned, these patterns can be used to predict the levels of reconviction for those in new reconviction cohorts - assuming that the same relationships between variables are consistent over time - and these individual predictions can be aggregated to form an overall predicted reconviction rate. @cunliffeReoffendingAdultsResults2007 use predicted reconviction rates estimated in a similar way to compare observed reconviction rates in 2004 to an estimated baseline from 2000 to identify whether a target reduction in the overall reconviction rate has been met; if the observed reconviction rate is lower than the predicted rate then performance has improved.
+
+Two features of this regression-based approach are noteworthy. First, the comparisons are designed only to be conducted over the short term. @francisPredictingReconvictionRates2005 p.8 say "It is essential that these current predictor models be reviewed periodically ... When sufficient time has passed to allow \[changes in legislation and sentencing\] to feed through the criminal justice system the reconviction predictor model should be remodelled based on the new data." This precludes examining the type of long-term demographic changes seen over the crime drop, and to date, no studies have assessed the extent to which these long-term demographic changes as reflected in the crime drop can influence aggregate performance measures. Second, these methods typically focus on whether the observed reconviction rate is higher or lower than the standardized rate - the methods do not directly assess the drivers of any change in the observed rate. Their focus is not to identify the relative importance of demographic changes versus change in 'sub-group' reconviction rates in producing change in the aggregate rate - it is only to provide a benchmark aggregate rate as a comparison - and so these approaches do not quantify the relative importance of different drivers of change in the overall reconviction rate. In this paper we present an alternative empirical approach which allows us to describe the impact of long-term changes in demographics on the overall reconviction rate and to calculate the importance of this change on the trend in the aggregate reconviction rate.
+
+## Standardization and decomposition
+
+The demographic methods of standardization and decomposition provide a fruitful alternative avenue by which to tease out the impacts of changing demographics on the aggregate reconviction rate. In contrast to the regression modelling approach used by @francisPredictingReconvictionRates2005 and @cunliffeReoffendingAdultsResults2007, these methods have been used by demographers since the 1960s in order to make fair comparisons across countries in measures such as mortality rates and fertility rates [@kitagawaStandardizedComparisonsPopulation1964], and to identify how much differences in observed rates are due to mortality or fertility *per se* and how much is due to changes in the underlying demographics of countries. Applied here, these methods of standardization and decomposition can separate out changes in the reconviction rate that are due to demographic change from those due to change in the underlying reconviction rate for different population groups. Standardization and decomposition can also separate out the relative importance of different factors in driving aggregate change (e.g. age and sex) over time. Previous regression-based approaches [@francisPredictingReconvictionRates2005; @cunliffeReoffendingAdultsResults2007; @drakeWashingtonsOffenderAccountability2010], which can correct for the issue of changing 'offender mix' and so perform standardization, but cannot easily decompose differences in reconviction rates in different years into the effects of demographic change and change in sub-group reconviction rates. This decomposition allows us to calculate what proportion of change in the overall reconviction rate over time is due to 'actual' changes in reconviction rates amongst different demographic groups, and how much is due to the changing mix of demographic groups over time. Taking Scotland as a case study of the crime drop, this gives us the research question the rest of this paper answers: how much of the change in the overall reconviction rate in Scotland between 1997 and 2022 is attributable to changing demographics?
+
+# Research design
+
+## Scotland as a case study of the crime drop
+
+Over the past thirty years or so Scotland has seen falls in police recorded crime, the number of people proceeded against in court, and since at least the late 2000s, the prevalence of victimization[^4] (see Figure Two). This overall picture of declining crime across multiple measures - at least as is captured by standard indicators like those listed above - follows a familiar pattern seen across many parts of the global north [@vandijkGlobalOverviewInternational2012a], and given its rich temporal data, Scotland has been the focus of multiple studies of different aspects of the crime drop [see @mcvieIncreasingInequalityExperience2020; @matthewsRethinkingOneCriminologys2018; @matthewsWhoBenefitedMost2026].
+
+[Figure Two around here]
+
+[^4]: The only area of justice system activity which does not show this decline is imprisonment, where the average daily prison population increased steadily through the 2000s before peaking in the early 2010s and subsequently fluctuated close to this peak.
+
+There some particularities to the Scottish case that constrain the extent to which the findings of this analysis can be generalized. First, there is some preliminary evidence that Scotland might be an extreme case here with larger demographic changes than in other countries [@matthewsAgecrimeCurveCrime2023]. As a result, the substantive results of this study may not generalize to other jurisdictions or time periods - although the methods we use are generic and can be widely applied. Second, Scotland has a distinctive approach to youth justice [see @buchanYouthJusticeSystem2025 for a contemporary overview]. 2011 saw the introduction of the Whole System Approach, with an emphasis on diversion from prosecution. This emphasis on diversion from prosecution for young people may have particular implications for the demographics of the convicted population, as a greater use of diversion for this demographic may lead to fewer young people compared to older people ending up with a conviction served in court due to changes in how the system is operating rather than due to a change in offending behaviour. Finally, during the period covered by our analysis Scotland undertook in a process of 'Summary Justice Reform' (SJR), underpinned by the 2007 Criminal Proceedings etc. (Reform) (Scotland) Act. SJR was a package of measures intended to improve the efficiency of the courts system, particularly for the minor offences that make up the bulk of its business (those tried under 'summary' procedure, i.e. without a jury), largely by diverting cases away from court and towards out-of-court measures[^5]. To the extent that SJR affected the characteristics of reconviction cohorts - for example, if young people were more likely than older people to have first or subsequent offences dealt with out of court - these changes may impact on the Subgroup Reconviction rate and the Subgroup size. Whilst the specifics of our analysis may be limited to the Scottish case, given that other studies have identified changing demographics of crime over the period of the crime drop [@matthewsAgecrimeCurveCrime2023; @farrellDebutsLegaciesCrime2015] general conclusions may apply more widely - although to what extent is an empirical question.
+
+[^5]: Some of the SJR measures likely to affect reconviction data include:
+    -   A change in the use of financial penalties as alternatives to prosecution, issued by Procurators Fiscal ('fiscal fines'), increasing the maximum amount and moving from an opt-in to an opt-out system (so that a person offered a fiscal fine is assumed to have accepted it unless they state otherwise).
+    -   The creation of two new alternatives to prosecution, also issued by fiscals: the fiscal compensation offer (a fine where the money paid direct to the complainer, not the court), and the fiscal work order (a number of hours of unpaid work)
+    -   The creation of 'Justice of the Peace' (JP) courts as a lower tier of court, replacing the old District Courts. JP courts are the only lay courts in Scotland, in sharp contrast to the predominance of the lay magistracy in English/Welsh justice.
+
+
+
+## Data
+
+In this paper we analyse data from Scottish 'reconviction cohorts' between 1997/98-2020/21. A reconviction cohort is defined as "all offenders who either received a non-custodial conviction or were released from a custodial sentence in a given financial year, from the 1st April to the 31st March the following year" [@scottishgovernmentReconvictionRatesScotland2024, p40]. These data are made available by Scottish Government as part of their Reconvictions Bulletin [@scottishgovernmentReconvictionRatesScotland2024]. The reason we focus on these time points is pragmatic: these are the data that are made available with consistently-coded data on demographics (see below), and they offer enough coverage to be able to analyse change over time over a long time period. However, there is nothing particularly special about these time points, and the same approach would work for other time periods and other characteristics. This period excludes most of the first decade of the crime drop in Scotland through the 1990s, where falls in overall convictions in Scotland showed a different demographic profile to the falls seen from the mid-2000s to early 2010s [@matthewsRethinkingOneCriminologys2018].
+
+## Measures
+
+### One year reconviction rate
+
+Our measure of reconviction is the standard measure currently used by Scottish Government - the one-year reconviction rate. This is defined as the proportion of people in reconviction cohort "who were reconvicted one or more times by a court within \[one year\] from the date of the index conviction", defined as the estimated date of release from custody (for custodial convictions) or sentence date for non-custodial convictions [@scottishgovernmentReconvictionRatesScotland2024, p10]. We use this measure for sake of comparison with current published statistics. From the 2004/05 until the 2009/10 cohort, the standard performance measure used was the two-year reconviction rate[^6] not the one-year rate [@scottishgovernmentReconvictionRatesScotland2012a]. The reasoning for the change in measurement was largely practical - one-year rates track two-year rates and are (obviously) faster to collect. The reconviction rate does not factor in disposals outside of courts. Rates of repeat non-court disposals are also presented in the statistical bulletins and are treated as "analogous" to reconviction as a measure of justice system effectiveness (Scottish Government, 2024: 11). Whether these are actually directly comparable has not been established; furthermore, one question which arises here is the interaction and overlap between non-court disposals and actual convictions, particularly given the well-known phenomenon of net-widening, in which measures intended to divert cases out of the system can instead have the opposite effect. However, because the datasets are separate, there is no insight on the interaction between reconviction and repeat non-court disposals in either direction (Scottish Government, 2024). Simply, not enough is known about how different forms of sanction and control (including also licence conditions) may overlap in people's actual lives to be clear about what effects each might be having. These increasingly common outcomes [@padfieldUnderstandingPenalDecisionmaking2023] may in fact produce quite different effects on reoffending and hence on reconviction (or re-'conviction').
+
+[^6]: Throughout this paper we focus on reconviction rates, taking the idea that we are interested in rates (as opposed to the number of people being reconvicted) as a given. This assumption could be criticised as a focus on rates implies that the functioning of the criminal justice system is independent of the size of the reconviction cohort. Calculating a rate does not, as is often believed, 'control' for the size of the population [@mcelreathThereAreNo2022] - and given resource constraints of the criminal justice system in practice the assumption that we could sensibly assess its performance irrespective of how many people were in contact with the system is, perhaps, optimistic. However, in this analysis we focus on rates given their widespread use as performance indicators in practice as dicussed in the paper.
+
+### A word on desistance
+
+Many researchers have questioned the value of reconvictions as an indicator of a person's offending trajectory. @klingeleMeasuringChange2019 advocates for measuring 'markers of desistance' instead of a binary reconviction measure, arguing that a binary measure of whether a person was reconvicted or not may hide important signs that a person is moving away from offending; they argue that instead we should use measures such as "increasing intervals between offences" or "patterns of de-escalating behaviour" and replace crude indicators with more nuanced quantification of desistance. Using more complicated indicators of 'desistance' could also be challenged on conceptual grounds given that many articulations definitions of desistance have been proposed (see e.g. @weaverUnderstandingDesistanceCritical2019), including visions of desistance as a 'social movement' [@marunaRedeemingDesistanceIndividual2025] rather than something focused on the individual, as would be the case for @klingeleMeasuringChange2019. More fundamentally, studies such as the Edinburgh Study of Youth Transitions and Crime [@mcaraYouthCrimeJustice2010] have emphasised that measures of offending (including re-offending) reflect a mix of behaviour and system responses to behaviour. Once known to the justice system people, in particular 'usual suspects', are likely to experience more observation by the justice system and end up with convictions, whilst others not known to the system may offend but these offences may be less likely to be processed by the justice system and so to end up in conviction. Even setting aside these definitional questions, the amalgamation paradox remains - that is, changes in 'headline' reconviction figures may result from changes in the size of different groups of convicted people within the justice system, not from any improvement or deterioration in justice interventions[^7].
+
+[^7]: Assuming that any reconviction measure is an equally good (or equally bad) measure across the demographic groups of interest.
+
+### Demographics
+
+We decompose the overall reconviction rate by age and sex. Age has a long-standing relationship with criminal conviction in the Global North [@steffensmeierInternationalHistoricalVariation2025], including in Scotland [@matthewsRethinkingOneCriminologys2018]. In this analysis we measure age at the time of sentencing using the following age groups: Under 21, 21 to 25, 26 to 30, 31 to 40, over 40, the age bands available in the data provided by Scottish Government. Smaller age bands for younger ages reflects the typical age distribution of people convicted in Scotland (i.e. more younger people), giving a higher resolution picture of the reconviction rate at younger ages. Using coarse age bands can lead to a form of measurement error known as 'age aggregation bias' [@gelmanAgeaggregationBiasMortality2016] where the age distribution *within* age bands may change over time with underlying demographic changes. However this is a limitation that we cannot resolve given the data currently publicly available.
+
+In the Scottish Government reconvictions data sex is measured as male or female, and so we also use this definition[^8]. @kirkwoodEvidencingImpactCriminal2008 demonstrated the potential impacts of changes in the sex composition of reconviction cohorts on the overall reconviction rate, and [@matthewsRethinkingOneCriminologys2018] showed that men and women in Scotland showed different conviction trends over the first period of the crime drop - although similar trends in the period 2007 onwards. Sex is "generally based on how a person presents and is recorded when a person’s details are entered into the \[Criminal History System\]. It is recorded for operational purposes, such as requirements for searching" [@scottishgovernmentReconvictionRatesScotland2024, p44].
+
+[^8]: This framing around sex as, opposed to gender, does not imply that any observed differences in reconviction rates by sex have biological causes.
+
+## Method
+
+First we use descriptive statistics to chart change over time in the one-year reconviction rate for each age and sex group. We then describe the change over time in the relative sizes of the different age and sex groups. Following these descriptive statistics we present the results of a standardization and decomposition analysis which shows what the reconviction rate in Scotland would have been had there only been change in the age structure of the reconviction cohorts, sex structure of the reconviction cohorts and reconviction rates in the reconviction cohorts, calculating standardized reconviction rates standardizing across all reconviction cohorts. Finally, we calculate what percentage of the change in the reconviction rate between 1997/98 and 2021/22 reconviction cohorts is attributable to changes in age structure, sex structure, and reconviction prevalence. For the standardization and decomposition we use the methods described by [@dasguptaStandardizationDecompositionRates1993] and implemented in the `{dasguptr}` R package [@kingDasGuptRGuptaStandardisation2025]. The @dasguptaStandardizationDecompositionRates1993 approach to standardization and decomposition calculates what the reconviction rate 'would have been' in each year if each year had the average demographic composition across all years included in the comparison. The difference between these 'standardized' rates and the observed rates are then used to calculate how much of the change in the observed rate is due to changes in the underlying reconviction rates for each age group, and how much is due to the change in the mix of the age/sex groups. A brief introduction to the Das Gupta method and how it compares to other methods of decomposition is provided in [@kingDasGuptRGuptaStandardisation2025], with technical details available at @dasguptaStandardizationDecompositionRates1993. This method is a general decomposition method which can be implemented to make comparisons both cross-sectionally and for time-series comparisons as in our case, where we wish to compare reconviction rates for each reconviction cohort from 1997/98 to 2020/21. Because the reconviction rate is a simple outcome measure (it is just the proportion of the reconviction cohort subsequently convicted within a given year) more specialized treatments of decomposition for complex demographic outcomes such as life tables are not required.
+
+We calculate the decomposition of sex structure, age structure and prevalence to the overall reconviction rate comparing the earliest year (1997/98) to the last year (2020/21). To assess the robustness of the results we performed a bootstrap simulation using 1,000 resamples of the original data [@liRateDecompositionAggregate2017]. We present the 95% percentile intervals of the bootstrap distribution of the standardization and decomposition alongside the results calculated on the observed data. The results of decomposition can be fragile when there is not much difference in the crude reconviction rates between two comparators. To this end we performed a statistical significance test for the difference in aggregate reconviction rates between the 1997/98 and 2020/21 cohorts, and for each subsequent cohort and the 2020/21 cohort (see Supplementary Materials). We do not present results for decompositions where differences in the crude reconvictions rates between years were not statistically significant. All code and data used in the analysis are available online at //insert link here.
+
+# Results {background-color="#006938"}
+
+## Change in reconviction rate by age group
+
+[Figure Three around here]
+
+Figure Three shows the one-year reconviction rate for each age and sex group. Overall reconviction rates tend to be lowest for the oldest age group, with the over 40 group consistently having the lowest conviction rate over the period analysed. For men, at the start of the observation period those under 21 have the highest reconviction rate - but this group also shows the most marked decline in reconvictions. By the 2020/21 cohort the reconviction rate for the youngest men is very similar to the 21 to 25, 26 to 30 and 31 to 40 age groups. For females there is a less clear cut age pattern - females under 21 have similar reconviction rates to females age 21 to 25 in 1998/98, and have the second lowest (after females over age 40) in the 2020/21 cohort. In general, those with the highest reconviction rates in the earlier reconviction cohorts also show the largest declines in reconviction rates, meaning that the reconviction rates by age and sex are more similar for the 2020/21 reconviction cohorts than for the 2004/05 cohorts.
+
+## Change in the relative sizes of age/sex groups in reconviction cohorts
+
+[Figure Four around here]
+
+Figure Four shows the proportions of each age and sex combination comprising each reconviction cohort. The proportions for females are shown in the left-hand column and those for males in the right-hand column, with younger ages in the top rows and older ages in the bottom rows. The figures for the first and last year, as well as the percentage point difference in the composition of these cohorts, is shown in Table Two below. Overall there is not much change in the mix of men and females in the reconviction cohorts, with females comprising 15% of the cohort in 1998-1999 and 16% in 2020-21. However, there is a substantial change in the age distribution of the cohorts. In the 1998/99 cohort men under 21 made up more than 20% of the cohort, down to less than 7% in the 2021/21 cohort. In contrast, men aged over 40 made up 10% of the 1998/99 cohort, but more than 25% of the 2020/21 cohort. The same pattern is seen for females but at a smaller scale - in the 1998/99 cohort females age under 21 made up around 3% of the cohort, down to around 1% of the 2020/21 cohort whilst females aged over 40 went from comprising around 2% of the 1998/99 cohort to 5% of the 2020/21 cohort. Figure Four shows that this replacement of younger people by older people in the composition of reconviction cohorts was continuous, but accelerated from the mid 2000s, in line with the discussion in [@matthewsRethinkingOneCriminologys2018] identifying the period in the mid-to-late 2000s as the third phase of the crime drop in Scotland marked by falls in youth convictions for young men and women.
+
+[Table Two around here]
+
+## Standardized reconviction rates
+
+[Figure Five around here]
+
+Figure Five shows standardized reconviction trends. These standardized reconviction rates reflect what reconviction rates in Scotland would have been - other factors held equal - if there was only change in, respectively, age structure (top panel), reconviction prevalence (middle panel) and sex structure (bottom panel)[^9]. The x-axis is time, and the y-axis is the calculated reconviction rate. The bottom panel shows that reconviction rates would have changed very little if it was only sex structure that had changed between reconviction cohorts. The top panel shows that if only age structure had changed then conviction rates would have fallen from around 32% in the 1997/98 to around 28% in the 2020/21 cohort. This change is reasonably steady across the reconviction cohorts, with a slight peak in the 2019/20 cohort - likely an effect of Covid. Reflecting the falls in age and sex group reconviction rates seen in Figure Three, the middle panel shows that if only the prevalence of reconviction had changed then the aggregate reconviction rate would have first increased through the late 1990s, plateaued for a few years before falling reasonably consistently from 2004/05 to just under 28% in the 2020/21 cohort. This trend is more jumpy than that for age-structure, with a sharp increase for the 2018/19 cohort and then a sharp drop for the 2019/20 cohort. The latter is presumably explained as an effect of Covid, and the reduced capacity of courts during the pandemic. The increase in the reconviction rate for the 2018/19 cohort is more curious as this group is unlikely to be affected by the pandemic as only a week an a half of the one-year follow-up period was affected by lockdown court closures.
+
+[^9]: These are, rather confusingly, created by negation in the standardization - the results showing the reconviction rate if only age structure had changed is strictly speaking a prevalence-and-sex-structure standardized reconviction rate.
+
+## How much change in the reconviction rate is due to demographic mix?
+
+
+```{r, echo=FALSE}
+
+
+scot_res <- readRDS(here::here("04_results",
+                              "scotland_decomposition-1997.rds"))
+
+
+
+draws <- readRDS(here::here("04_results",
+                   "all_years_decomp_bootstrap_results-full-1000.rds"))
+
+decomp_cis <- 
+draws |>
+  mutate(decomp_res = map(results, ~ rownames_to_column(dg_table(.x, "1997-98", "2020-21")))) |> 
+  unnest(decomp_res) |>
+  group_by(rowname) |>
+  reframe(
+    diff = quantile(
+      diff,
+      c(0.025, 0.5, 0.975)),
+      decomp = quantile(decomp, c(0.025, 0.5, 0.975)),
+      quantile = c(0.025, 0.5, 0.975)
+    ) |> 
+  pivot_wider(names_from = quantile,
+  values_from = c(diff, decomp),
+id_cols = rowname) |> 
+  filter(rowname != "crude")
+
+first_last_decomp <- 
+scot_res |> 
+  dg_table(pop1="1997-98",pop2="2020-21") |> 
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  rownames_to_column()
+
+  first_last_decomp <- 
+left_join(first_last_decomp, decomp_cis) |> 
+    mutate(across(where(is.numeric), ~ round(.x, 2))) |> 
+  select(-decomp_0.5, -contains("diff_")) |> 
+  mutate(decomp = if_else(rowname == "crude", 
+str_glue("{decomp}"), 
+str_glue("{decomp} ({decomp_0.025}, {decomp_0.975})"))) |> 
+  select(-contains("."))
+
+```
+
+
+[Table Three around here]
+
+Table Three shows a decomposition of the effects of changes in age structure, sex structure and reconviction prevalence between the 1997/98 and 2020/21 reconviction cohorts. The first column shows the three standardized reconvictions rates and the observed/'crude' reconviction rate for the 1997/98 conviction cohort, the second column shows the same rates for the 2020/21 cohort. The third column shows the difference between the standardized rates between the two cohorts, and the last column expresses this difference as a percentage. It is this last column which shows the relative impact of the different factors on the overall reconviction rate in Scotland - `r str_sub(first_last_decomp$decomp[[1]], 1, 4)`% of the fall in the aggregate reconviction rate between the 1997/98 and 2020/21 cohorts is attributable to changes in the age structure of the reconviction cohorts. This is more than twice as large as the falls in the age-sex-group reconviction rates itself over this period (`r str_sub(first_last_decomp$decomp[[3]], 1, 4)`%). The small changes in sex structure had a negligible impact on the overall reconviction rate.
+
+The figures in Table Two only compare the first and last reconviction cohorts. To assess the sensitivity of the results to the choice of comparison years, Figure Six shows the pairwise comparisons of the decomposition of each year from 1997/98 to 2014/15 and 2020/21, with reconviction rates standardized over all reconviction cohorts. We do not present comparisons for more recent years because the difference in the crude reconviction rates for the cohorts 2015-16 to 2017-18 were not statistically significant (see REF King and Matthews 2026). We present the full results in Supplementary Materials. We focus on the results for age structure and prevalence due to the consistently small effects (as seen in Table Two). The small impact of sex structure also means that the results for prevalence and age structure are essentially the inverse of each other. Until the 2004/05 cohort the changes in age structure attributed more than half of the overall change in the reconviction rate. From the mid 2000s to the 2014/15 reconviction cohort between 40 and just over 60% of the fall in the reconviction rate between these cohorts and the 2020/21 cohort is attributable to changes in the age structure of the reconviction cohorts. These results show that changes in the age structure of reconviction cohorts has consistently depressed the overall reconviction rate compared to the 2020-21 cohort. This effect is more pronounced the further back in time the selected comparison year used.
+
+[Figure Six around here]
+
+# Discussion
+
+The results presented here show a profound shift in the demographics of reconviction cohorts in Scotland from the late 1990s to the early 2020s. In line with the findings of [@matthewsRethinkingOneCriminologys2018], young people, and young men in particular, have come to make up less and less of reconviction cohorts in recent years. Because young men also historically had the highest reconviction rates of all age and sex groups, this demographic shift has reduced the aggregate reconviction rate, both because the prevalence of reconviction for young people (and young men in particular) has reduced, but also because young men comprise a much smaller proportion of reconviction cohorts. In their contribution to the overall reconviction rate - which is dependent on the *relative* distribution of demographic groups - young men have in effect been replaced by older men who continue to have considerably lower reconviction rates than young men. As a result, we can attribute about 70% of the fall in the reconvictions rate in Scotland between 1997/98-2020/21 to demographic change in the population of people convicted, rather than falls in reconviction rates *per se*.
+
+The dramatic changes in the demographics of people involved in the justice system that we have seen in Scotland distorts comparisons over time in aggregate measures such as the reconviction rate when they are used as performance measures, because the people who make up reconviction cohorts in the early 2000s have a very different profile to those who make up reconvictions cohorts in the mid 2020s. If you wanted to use the aggregate reconviction rate as a measure of sentencing effectiveness, rehabilitation or similar and make a comparison over the whole period that we examined, you would think the justice system is doing about three times as a good a job as it has. In an optimistic reading the change in the demographics of reconviction cohorts could still be due to criminal justice practices prior to conviction (e.g. more diversion from prosecution for young people), but *is not attributable to the 'effectiveness' of the criminal justice system in rehabilitating offenders* - it is purely due to changes in the demographic mix of people being convicted in the first place. An alternative perspective would be that the criminal justice system is benefiting from the impacts of wider societal change where young people are less likely to be involved in offending, as well as lots of other 'risky' behaviours [@kirkwoodEvidencingImpactCriminal2008].
+
+These results represent the first analysis to consider the implications of the demographic change in the population of people being convicted that has occurred over the course of the crime drop on measures of criminal justice system performance. In their exploration of the causes of the crime drop, Graham Farrell and colleagues argued that the crime drop was "the most important criminological phenomenon of modern times" [@farrellWhyCrimeDrop2014, p421]. However, the crime drop may have implications for criminology beyond just its aetiology. The changing composition of the convicted population associated with the crime drop distorts long term quantitative, temporal comparisons - it is not just the causes of the crime drop that are important for criminologists to grapple with but also its _consequences_. Here we have presented one consequence of the crime drop, and shown how the impact of changing demographics on the one-year reconviction rate can be calculated through standardization and decomposition. However, there may well be other consequences of the crime drop worthy of investigation; we suggest this may be a fruitful avenue for future research.
+
+## What to do about this?
+
+Our analysis raises an obvious question - what is the best approach for those who do want to use reconviction rates as performance indicators? Whilst in our analysis we constructed a 'standardized' reconviction rate, separating out the impact of change in reconviction prevalence from demographic change, we are pessimistic that there are easy recommendations for those who may want to use aggregate reconviction rates in some form as performance measures. The two most obvious forms for such a recommendation would be: first, the Scottish Government (or the Sentencing Council for England and Wales, etc.) should abandon a single aggregate performance measure and instead should use reconviction rates (or an alternative measure of their choice) for each demographic sub-group as well as overall reconviction rates, or; second, the organisation should use some standardization method to construct an 'improved' performance measure. However, there are significant problems with either approach.
+
+First, and most fundamentally, suggesting that an interested party analyse trends for *all* demographic groups runs counter to the logic of quantification - the point of quantification is to reduce the amount of information required to understand the thing you care about, and so employ an 'objective' and apolitical measure [@porterTrustNumbers1996]. Requiring reconviction rates for pre-defined population groups raises the question of which groups would be chosen, and how they would be defined. This is an inherently political task [@desrosieresPoliticsLargeNumbers1998], and one that runs counter to Porter's description of what historically has been one of the main benefits of quantification - that it *avoids* making subjective or political judgements, allowing appeals to objectivity. In our analysis we have focused on the characteristics of age and sex, and these are the characteristics currently reported by Scottish Government. However, by focusing on these characteristics we have *not* considered ethnicity, or deprivation, or poverty, or a person's index offence, or the type of disposal they received, or a host of other attributes that could plausibly be of interest. To pick a selection of characteristics as being those of interest means excluding others, and the 'curse of dimensionality' means that it is not possible to present change in reconvictions rates stratified by all characteristics simultaneously [@bellUsingShrinkageMultilevel2019b]. As a result, picking a selection of demographic groups and turning a single reconvictions indicator into multiple reconvictions indicators solves one problem but in doing so creates further problems.
+
+Similar limitations would apply to any technical 'fix' in terms of constructing a standardized reconviction rate to use as a preferred measure. Constructing a standardized measure would be involve adding 'politics' into measuring reconvictions rates, both by determining which groups to standardize by as described above, but also how exactly to perform the standardization. Moreover, in practice there might be limited appetite for an esoteric and tricky to understand measure amongst the intended audience for reconviction rates as performance measures. As @browneAdultYouthReoffending2024, p19 summarises their experience in Northern Ireland: "In bulletins prior to 2017/18, reoffending figures were provided alongside adjusted reoffending rates for adults and the overall cohort, to help provide an estimate of change in reoffending. Following consultation with key users, the decision was taken to exclude this from future publications to avoid confusion in the interpretation of findings". A measure with good statistical properties but which is hard to understand may in practice not be particularly valuable outside of a technical audience - although the cost of this is relying on a potentially misleading indicator.
+
+A third option would be to accept that crude reconviction rates are biased performance measures over the long term and so limit comparisons of reconviction rates to shorter time horizons. The demographic transformation in Scottish reconviction cohort we describe took place over more than a quarter of a century back to 1997/98, and by their nature these processes are slow. Focusing on change in the reconviction rate over shorter intervals may be organically lead to a 'cleaner' comparison less impacted by the compositional effects of age structure. However, this approach would leave the size of any compositional bias unknown - an undesirable state of affairs for a performance measure. Further, it is not clear what the appropriate time window for any comparison would be; reconviction rates themselves often do not change much in the very short term, making it unclear where the balance is between 'too long' and 'too short' a time horizon. A final limitation of this approach is that choosing comparators for methodological reasons may not match with the substantive concerns of those wanting to measure changing justice system performance, for example by tracking reconviction rates after a change to policy or practice. 
+
+On balance, of the three options we presented the former is probably the least bad: it is useful information to know if there are groups who are not seeing the same overall decline in reconvictions and whether this is masked by the overall rate. As Kitagawa said more than sixty years ago, no single summary measure - whether it is a standardized rate as we have calculated here, or the overall reconviction rates as currently used - can be a substitute for examining how rates vary across different groups in the population [@kitagawaStandardizedComparisonsPopulation1964]. At least an approach examining multiple measures would make the judgement of which groups were to make the cut explicit, and would leave the analyst free to choose the time comparison most relevant to them.
+
+## Limitations
+
+The empirical analysis we have presented has limitations. First, the coarse age categories we have used could lead to age aggregation bias[^10]. In addition, there might be other demographic or offence characteristics we are interested in (ethnicity; type of offence; type of sentence) that have not been included in this analysis. Because age at sentencing is correlated with the type of offence - with younger people typically sentenced for offence types with higher reconviction rates - particularly acquisitive crimes, which in Scotland are known as crimes of dishonesty - the results we have presented may reflect changes in offence mix, rather than being driven by factors related to age *per se*. Because our analysis is not causal this is not a problem for answering our research question - `r str_sub(first_last_decomp$decomp[[1]], 1, 4)`% of the change in the reconviction rate is attributable to changes in age structure, regardless of why this has occurred - it would have implications if these results were used to try to deduce why these patterns have occurred. Important recent trends in this area include contemporary increases in convictions for (often historic) sexual offences and declines in convictions for crimes of dishonesty[@scottishgovernmentCriminalProceedingsScotland2025], which tend to have a very different age profile and reconviction baseline to other offences [@scottishgovernmentReconvictionRatesScotland2024]. Given the data publicly available it was not possible to incorporate index offence with age and sex structure, but this would be a fruitful area for further analysis with the underlying Scottish Offenders Index data.
+
+[^10]: See discussion in the _Demographics_ section
+
+Second, the analysis we have presented - and any similar long-term comparison of reconviction rates - is in a sense ahistorical, as the calculation of the standardization and decomposition does not account for policy changes that have taken place over this period. Measuring whether the reconviction rate goes up or down as a measure of system effectiveness without reference to the aims of the justice system at a particular point in time is likely to give a misleading perspective on system performance, similar in spirit to critiques of using budget size as measures of 'welfare effort' in comparative social policy without reference to what that money is being spent on [@jensenLessBadIts2011]. If a policy change emphasizing diversion from prosecution was implemented, and so only people with more serious needs were being convicted in the first place, the reconviction rate may go up - but the increasing reconviction rate may reflect the justice system operating more 'effectively' towards a different goal. Combined with the methodological concerns noted above, this emphasises the importance of choosing comparison years for substantive reasons.
+
+Finally, it is worth repeating the caveat that our results only apply to Scotland, and it is an open question as to how representative a case of the crime drop Scotland is. We encourage similar analysis in other jurisdictions where suitable data exists allows to investigate further - although any international comparison would need to contend more directly with the question of 'effective in achieving what?' question discussed above.
+
+# Conclusion
+
+The crime drop in Scotland has led to a profound shift in the demographics of the people coming through the criminal justice system. This shift is so pronounced that it affects our capacity to understand the 'effectiveness' of punishment through aggregate measures such as the overall reconviction rate. This is, as far as we aware, the first analysis to conceptually outline the possible knock-on effects of how that demographic changes in crime and punishment may impact how we understand the functioning of the criminal justice system in aggregate, and to provide an empirical demonstrate of the possible scale of this effect. Our results illustrate that focusing only on aggregate measures of criminal justice *system* performance and ignoring the *people involved with the system* is likely to mislead.
+
+{{< pagebreak >}}
+
+## Figures and tables
+
+### Figure One: Reconviction trends in Scotland, 1997-98 to 2020-21
+
+```{r warnings=FALSE, fig.height=5,fig.width=8} 
+#| fig-alt: Line graph showing Scottish reconviction trends across 1997-98 to 2020-21 reconviction cohorts. The graph features a black line with indicating a peak around 2003-04 above 0.32, followed by a steady decline to around 0.25 in 2019-20, with a sharp drop and slight rise in the final years.
+
+
+overall_reconv <- 
+scot_reconv |> 
+  group_by(year) |> 
+  summarise(number_of_offenders = sum(number_of_offenders),
+            number_reconvicted = round(sum(number_reconvicted), 0), # because these are back-calculated from the prevalence figures
+            .groups = "drop") |> 
+  mutate(
+    prevalence = number_reconvicted/number_of_offenders
+  ) |> 
+  mutate(conf_low_95 = map2_dbl(number_reconvicted,
+                         number_of_offenders,
+                         ~ binom.wilson(.x, .y)$lower[[1]]),
+         conf_high_95 = map2_dbl(number_reconvicted,
+                          number_of_offenders,
+                          ~ binom.wilson(.x, .y)$upper[[1]]),
+         conf_low_80 = map2_dbl(number_reconvicted,
+                            number_of_offenders,
+                            ~ binom.wilson(.x, .y, conf.level = 0.8)$lower[[1]]),
+         conf_high_80 = map2_dbl(number_reconvicted,
+                             number_of_offenders,
+                             ~ binom.wilson(.x, .y, conf.level = 0.8)$upper[[1]]),
+         conf_low_50 = map2_dbl(number_reconvicted,
+                            number_of_offenders,
+                            ~ binom.wilson(.x, .y, conf.level = 0.5)$lower[[1]]),
+         conf_high_50 = map2_dbl(number_reconvicted,
+                             number_of_offenders,
+                             ~ binom.wilson(.x, .y, conf.level = 0.5)$upper[[1]]),
+  )
+
+overall_reconv |> 
+  ggplot(aes(x = year, y = as.numeric(prevalence), group = 1)) +
+#  geom_point() +
+  geom_line() +
+#  geom_ribbon(aes(ymin = conf_low_95, ymax = conf_high_95),
+#              alpha = 0.3) +
+#  geom_ribbon(aes(ymin = conf_low_80, ymax = conf_high_80),
+#              alpha = 0.3) +
+#  geom_ribbon(aes(ymin = conf_low_50, ymax = conf_high_50),
+#              alpha = 0.3) +
+  theme_minimal() +
+  labs(y = "Reconviction rate",
+       x = "Reconviction cohort",
+  #     colour = "Age",
+  #     fill = "Age"
+#       caption = "Grey ribbons are 50%, 80% and 95% binomial confidence intervals calculated with a Wilson correction"
+) +
+  theme(axis.text.x = element_text(angle = 45, hjust=1))
+
+
+```
+
+### Table One: Reconviction rates in Scotland, 1995/6 and 2003/04
+
+```{r}
+tribble(
+  ~sex, ~`1995/96_rate`, ~`2003/04_rate`, ~`1995/96_proportion`, ~`2003/04_proportion`,
+  "Men", 0.46, 0.47, "0.86", "0.84",
+  "Women", 0.31, 0.37, "0.14", "0.16",
+  "Total", 0.45, 0.45, "-", "-"
+) |> 
+  gt() |> 
+   tab_header(
+    title = "Reconviction rates in Scotland, 1995/6 and 2003/04"
+  ) |> 
+  tab_source_note(
+    source_note = "Source: Kirkwood (2008)"
+  ) |>
+  tab_spanner(
+    label = "Reconviction rate",
+    columns = c(`1995/96_rate`, `2003/04_rate`)
+  ) |> 
+  tab_spanner(
+    label = "Proportion of people convicted",
+    columns = c(`1995/96_proportion`, `2003/04_proportion`)
+  ) |> 
+  cols_label(
+    `1995/96_rate` = "1995/96",
+    `2003/04_rate` = "2003/04",
+    `1995/96_proportion` = "1995/96",
+    `2003/04_proportion` = "2003/04",
+    sex = "Sex"
+  )  |> 
+  cols_add(change = case_when(
+    `2003/04_rate` > `1995/96_rate` ~ "Increasing",
+    `2003/04_rate` < `1995/96_rate` ~ "Decreasing",
+    `2003/04_rate` == `1995/96_rate` ~ "No change")
+    ) |> 
+    cols_label(
+    `1995/96_rate` = "1995/96",
+    `2003/04_rate` = "2003/04",
+    sex = "Sex",
+    change = "Change"
+  ) |> 
+   cols_move_to_end(columns = c(`1995/96_proportion`, `2003/04_proportion`))
+
+```
+
+### Figure Two: Trends in criminal proceedings, police recorded crime and victimization in Scotland
+
+
+```{r}
+#| fig-alt: Three line graphs display trends in criminal proceedings, police recorded crime, and victimisation estimates for violent and property crime from 1990 to 2023. Each graph show counts over time with a general decline in all three measures.
+
+
+count_dat <- readRDS(here::here("01_data", "crime_drop_scotland_data.rds"))  
+
+count_dat |>    
+  filter(year >= 1990) |>    
+  group_by(measure) |>    
+  mutate(std_y = y / max(y)) |>    
+  ungroup() |>    
+  filter(!str_detect(measure, "Recon")) |>    
+  ggplot(aes(x = year, y = y)) +   
+  geom_line() +   
+  labs(y = "Count",        
+       x = "Year",        
+       colour = "") +   
+  theme_minimal() + #  ggokabeito::scale_colour_okabe_ito() +   
+  scale_y_continuous(     labels = scales::label_comma()   ) +    
+  theme(legend.position = "bottom",          legend.justification = "left") +   
+  facet_wrap(~measure, scales = "free_y",              ncol = 1)
+
+```
+
+### Figure Three: Trends in Scottish reconviction rates by age and sex, 1997-98 to 2020-21
+
+
+```{r, fig.height=4,fig.width=6}
+#| fig-alt: Two line graphs comparing reconviction rates by age groups for females and males across reconviction cohorts from 1997-98 to 2020-211. Results are described in detail in the accompanying paragraph.
+
+reconvs_all <- 
+  scot_reconv |> 
+  group_by(year, age, gender) |> 
+  summarise(number_of_offenders = sum(number_of_offenders),
+            number_reconvicted = sum(number_reconvicted),
+            .groups = "drop") |> 
+  mutate(
+    prevalence = number_reconvicted/number_of_offenders
+  )
+
+
+
+age_res <- 
+  reconvs_all |> 
+  mutate(conf_low_95 = map2_dbl(number_reconvicted,
+                                number_of_offenders,
+                                ~ binom.wilson(.x, .y)$lower[[1]]),
+         conf_high_95 = map2_dbl(number_reconvicted,
+                                 number_of_offenders,
+                                 ~ binom.wilson(.x, .y)$upper[[1]])
+  )
+
+
+label_breaks <- distinct(age_res, year)$year[seq(1,length(distinct(age_res, year)$year),by=2)]
+
+age_res |> 
+  ggplot(aes(x = year, y = as.numeric(prevalence))) +
+  # geom_ribbon(aes(fill = age, group = age, 
+  #                 ymin = conf_low_95, ymax = conf_high_95),
+  #             alpha = 0.3) +
+  geom_line(aes(group = age, colour = age)) +
+  geom_point(aes(group = age,
+                 colour = age)) +
+  scale_color_grey(end = 0.8) +
+  scale_fill_grey(end = 0.8) +
+  theme_minimal() +
+  labs(y = "Reconviction rate",
+       x = "Reconviction cohort",
+       colour = "Age",
+       fill = "Age") +
+  theme(axis.text.x = element_text(angle = 45, hjust=1),
+        legend.position = "bottom") +
+  scale_y_continuous(limits = c(0.1, 0.475)) +
+  scale_x_discrete(breaks = label_breaks) +
+  facet_wrap(~gender)
+
+```
+
+### Figure Four: The changing demographic composition of Scottish reconviction cohorts, 1997-98 to 2020-21
+
+
+```{r, fig.height=5,fig.width=6}
+
+#| fig-alt: Bar charts showing proportion of reconviction cohorts by sex and age groups across reconviction cohorts. Results are described in detail in the accompanying paragraph.
+
+
+age_res |> 
+  group_by(year) |> 
+  mutate(prop = number_of_offenders / sum(number_of_offenders)) |> 
+  ungroup() |> 
+  select(year, age, prop, gender) |> 
+  mutate(age = fct_relevel(age,
+                           "Under 21",
+                           "21 to 25",
+                           "26 to 30",
+                           "31 to 40",
+                           "Over 40")) |> 
+  arrange(year, age) |> 
+  ggplot(aes(x = year, y = prop, colour = age, fill = age)) +
+  scale_color_grey(end = 0.8) +
+  scale_fill_grey(end = 0.8) +
+  facet_grid(age ~ gender) +
+  geom_bar(stat = "identity") +
+  theme_minimal() +
+  scale_x_discrete(breaks = label_breaks)+
+  labs(y = "Proportion of reconviction cohort",
+       x = "Reconviction cohort",
+       fill = "Age",
+       colour = "Age") +
+  theme(axis.text.x = element_text(angle = 45, hjust=1),
+  legend.position = "bottom")
+
+```
+
+### Table Two: Change in age and sex distribution of Scottish reconviction cohorts, 1997-98 and 2020-21
+
+
+```{r}
+
+age_res_tab <- 
+age_res |> 
+  group_by(year) |> 
+  mutate(prop = number_of_offenders / sum(number_of_offenders)) |> 
+  ungroup() |> 
+  select(year, age, prop, gender) |> 
+  mutate(age = fct_relevel(age,
+                           "Under 21",
+                           "21 to 25",
+                           "26 to 30",
+                           "31 to 40",
+                           "Over 40")) |> 
+  arrange(year, age) |> 
+  filter(year == "1997-98" | year == "2020-21") |> 
+  pivot_wider(names_from = year,
+              values_from = prop) |> 
+  arrange(gender, age) |> 
+  mutate(difference = `2020-21` - `1997-98`) |> 
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+age_res_tab |> 
+  gt() |> 
+   tab_header(
+    title = "Change in age and sex distribution of Scottish reconviction cohorts"
+  ) |> 
+  tab_source_note(
+    source_note = "Data from Scottish Government (2024). Calculations authors' own."
+  ) |>
+   tab_spanner(
+    label = "Proportion of reconviction cohort",
+    columns = c(`1997-98`, `2020-21`)
+  ) |> 
+cols_label(
+    age = "Age",
+    gender = "Sex",
+    difference = "Difference"
+  )
+
+
+```
+
+### Figure Five: Scottish reconviction rates standardized by age structure, reconviction prevalence and sex structure, 1997-98 to 2020-21
+
+
+```{r, fig.height=5,fig.width=6}
+
+#| fig-alt: Line chart with three panels showing standardized reconviction rates by reconviction cohort from 1997-98 to 2020-21, separated by age structure, reconviction prevalence, and sex structure. Results are described in detail in the accompanying paragraph.
+
+
+
+scot_res_trend <- 
+ scot_res |>  
+  mutate(country = "Scotland") |> 
+  filter(factor != "crude") |> 
+  mutate(factor = case_when(
+    factor == "age_struct" ~ "Age structure",
+    factor == "gender_struct" ~ "Sex structure",
+    factor == "prevalence" ~ "Reconviction prevalence"
+  ))
+
+trend_cis <- 
+draws |> 
+  unnest(results) |> 
+  select(-agg_data) |> 
+  mutate(country = "Scotland") |> 
+  filter(factor != "crude") |> 
+  mutate(factor = case_when(
+    factor == "age_struct" ~ "Age structure",
+    factor == "gender_struct" ~ "Sex structure",
+    factor == "prevalence" ~ "Reconviction prevalence"
+  )) |> 
+  group_by(pop, factor) |> 
+  reframe(rate = quantile(rate, c(0.025, 0.975)),
+cis = c(0.025, 0.975)) |> 
+  pivot_wider(names_from = cis, 
+    values_from = rate)
+
+left_join(scot_res_trend, trend_cis) |> 
+  ggplot(aes(x=pop, y=rate, group = factor))+
+  geom_line() +
+   geom_ribbon(aes(ymin = `0.025`,
+ymax = `0.975`), alpha = 0.3
+) +
+   labs(y = "Reconviction rate",
+       x = "Reconviction cohort") +
+   facet_wrap(~ factor,
+              ncol = 1) +
+     theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust=1),
+        legend.position = "none") +
+   labs(caption = "Shaded ribbon shows 95% percentile intervals from 1000 bootstrap simulations")
+
+
+```
+
+### Table Three: Standardization and Decomposition of reconviction rates in Scotland, 1997-98 to 2020-21
+
+
+```{r}
+library(gt)
+
+first_last_decomp |> 
+  gt::gt() |>
+  tab_header(
+    title = "Standardization and Decomposition of reconviction rates in Scotland"
+  ) |> 
+  tab_source_note(
+    source_note = "Data from Scottish Government (2024). Calculations authors' own."
+  ) |>
+  tab_footnote(
+    footnote = "Parentheses show 95% percentile intervals from 1000 bootstrap simulations"
+  ) |> 
+  tab_stubhead(label = "Impact of...")|>
+  sub_values(values = c("age_struct"), 
+             replacement = c("Age")) |>
+  sub_values(values = c("gender_struct"), 
+             replacement = c("Sex")) |>
+  sub_values(values = c("prevalence"), 
+             replacement = c("Reconviction")) |>
+  sub_values(values = c("crude"), 
+             replacement = c("Crude rate")) |>
+  tab_spanner(
+    label = "Reconviction cohort",
+    columns = c(`1997-98`, `2020-21`)
+  ) |> 
+  cols_label(
+    diff = "Difference in rates",
+    decomp = "% of crude difference"
+  )
+```
+
+
+### Figure Six: The impact of changing baseline year on the contributions of age structure and reconviction prevalence on changing reconviction rates, 1997-98 to 2014-15 compared to 2020-21
+
+```{r}
+
+#| fig-alt: A line graph with shaded ribbons displaying percentage contribution to change in reconviction rates compared to 2020-21 cohort across reconviction cohorts from 1997-98 through 2014-15. Results are described in detail in the accompanying paragraph.
+
+loop_draws <- readRDS(here::here("04_results",
+                    "all_years_decomp_bootstrap_results-year-loop-1000.rds"))
+
+
+ facet_names <- c(
+                    `age_struct` = "Age structure",
+                    `prevalence` = "Prevalence")
+
+loop_draws |> 
+  unnest(loop_res) |> 
+  unnest(res) |> 
+  filter(rowname == "age_struct" |
+           rowname == "prevalence"
+         ) |> 
+  group_by(year, rowname) |> 
+  reframe(
+      decomp = quantile(decomp, c(0.025, 0.5, 0.975)),
+      cis = c(0.025, 0.5, 0.975)
+    ) |> 
+  pivot_wider(names_from = cis,
+values_from = decomp
+  ) |> 
+  ggplot(aes(x = year, y = `0.5`, group = rowname)) +
+   geom_line() +
+  geom_ribbon(aes(ymin = `0.025`, ymax = `0.975`),
+alpha = 0.3) +
+  facet_wrap(~rowname,
+             labeller = as_labeller(facet_names)) +
+  scale_y_continuous(labels = scales::label_percent(scale = 1)) +
+  scale_x_discrete(breaks = label_breaks) +
+  theme_minimal() +
+  labs(x = "Reconviction cohort",
+       y = "% contribution to change in reconviction rates\ncompared to 2020-21 cohort",
+         caption = "Shaded ribbon shows 95% percentile intervals from 1000 bootstrap simulations") +
+  theme(axis.text.x = element_text(angle = 45, hjust=1),
+        legend.position = "none")
+
+
+```
+
+{{< pagebreak >}}
+
+## References
